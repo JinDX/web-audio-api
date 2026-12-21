@@ -13303,9 +13303,8 @@ the appropriate rate as specified by the
             [[#Spatialization-sound-cones|Sound Cones]]:
 
             <xmp highlight="js">
-            let distance = distance();
-            let distanceGain = distanceModel(distance);
-            let totalGain = coneGain() * distanceGain();
+            let distanceGain = distanceModel(distance(panner));
+            let totalGain = coneGain(panner, context.listener) * distanceGain;
             outputL = totalGain * outputL;
             outputR = totalGain * outputR;
             </xmp>
@@ -13455,16 +13454,17 @@ contribution due to the cone effect, given the source (the
 {{PannerNode}}) and the listener:
 
 <xmp highlight="js" line-numbers>
-function coneGain() {
+function coneGain(source, listener) {
   const sourceOrientation =
-      new Vec3(source.orientationX, source.orientationY, source.orientationZ);
+      new Vec3(source.orientationX.value, source.orientationY.value,
+               source.orientationZ.value);
   if (sourceOrientation.magnitude == 0 ||
       ((source.coneInnerAngle == 360) && (source.coneOuterAngle == 360)))
     return 1; // no cone specified - unity gain
 
   // Normalized source-listener vector
-  const sourcePosition = new Vec3(panner.positionX.value, panner.positionY.value,
-                                  panner.positionZ.value);
+  const sourcePosition = new Vec3(source.positionX.value, source.positionY.value,
+                                  source.positionZ.value);
   const listenerPosition =
       new Vec3(listener.positionX.value, listener.positionY.value,
                listener.positionZ.value);
